@@ -1,11 +1,16 @@
 package fr.esir.omd.ci;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 public class TaskController {
+    private static final Logger logger = LoggerFactory.getLogger(TaskController.class);
+
     @FXML
     private TextField titleField;
     @FXML
@@ -36,7 +41,7 @@ public class TaskController {
         String description = descriptionField.getText();
 
         if (title.isEmpty() || description.isEmpty()) {
-            System.out.println("Les champs Titre et Description doivent être remplis.");
+            logger.warn("Tentative d'enregistrement avec titre ou description vide");
             return;
         }
 
@@ -55,10 +60,10 @@ public class TaskController {
                     fileHandler.generatePdf(manager.getTasks(), "tasks.pdf");
                     break;
                 default:
-                    System.out.println("Format non supporté : " + format);
+                    logger.error("Format non supporté : {}", format);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Erreur lors de l'enregistrement au format {}", format, e);
         }
     }
 }
