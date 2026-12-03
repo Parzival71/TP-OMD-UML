@@ -118,6 +118,12 @@
           </execution>
         </executions>
       </plugin>
+      <!-- Analyse de qualité avec SonarQube -->
+      <plugin>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <version>5.9.0.7382</version>
+      </plugin>
       <!-- Plugin SCM -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

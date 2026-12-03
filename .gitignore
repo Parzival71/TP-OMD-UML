@@ -8,3 +8,4 @@ target/
 *.class
 
 logs/
+CHANGELOG.md
