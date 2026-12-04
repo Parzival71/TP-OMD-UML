@@ -1,0 +1,50 @@
+# Pipeline GitLab CI pour tpmaven (runner local, executor "shell": Java 21 + Maven requis)
+stages:
+  - build
+  - test
+  - quality
+  - package
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  MVN_ARGS: "--batch-mode --no-transfer-progress"
+
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .m2/repository
+
+build:
+  stage: build
+  script:
+    - mvn $MVN_ARGS clean compile
+
+test:
+  stage: test
+  script:
+    - mvn $MVN_ARGS verify
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/jacoco-report/
+    expire_in: 1 week
+
+# Necessite les variables CI/CD SONAR_HOST_URL et SONAR_TOKEN
+# (Settings > CI/CD > Variables). SonarQube doit etre joignable depuis le runner.
+sonar:
+  stage: quality
+  script:
+    - mvn $MVN_ARGS verify sonar:sonar -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.token="$SONAR_TOKEN"
+  allow_failure: true
+
+package:
+  stage: package
+  script:
+    - mvn $MVN_ARGS package -DskipTests
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 week
